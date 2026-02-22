@@ -105,8 +105,8 @@ type Model struct {
 
 	// Filter state
 	filterQuery string
-	searchMode  bool             // true when inline search is active
-	searchInput textinput.Model  // text input for inline search in status bar
+	searchMode  bool            // true when inline search is active
+	searchInput textinput.Model // text input for inline search in status bar
 
 	// Status message (flash notification)
 	statusMsg string
@@ -512,6 +512,18 @@ func (m *Model) distributeTasks() {
 			closed = append(closed, t)
 		}
 	}
+
+	// Sort open and in-progress tasks by priority (P0 first), then by creation time
+	sortByPriority := func(tasks []models.Task) {
+		sort.Slice(tasks, func(i, j int) bool {
+			if tasks[i].Priority != tasks[j].Priority {
+				return tasks[i].Priority < tasks[j].Priority
+			}
+			return tasks[i].CreatedAt.Before(tasks[j].CreatedAt)
+		})
+	}
+	sortByPriority(inProgress)
+	sortByPriority(open)
 
 	// Sort closed tasks by ClosedAt (most recently closed first)
 	sort.Slice(closed, func(i, j int) bool {
