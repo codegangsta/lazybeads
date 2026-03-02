@@ -10,5 +10,8 @@ lazybeads
 *.swp
 *.swo
 
+# Nix
+result
+
 # OS
 .DS_Store
