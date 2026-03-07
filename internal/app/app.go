@@ -221,8 +221,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case "ctrl+c":
 			return m, tea.Quit
 		case "q":
-			// Only quit from list view
-			if m.mode == ViewList {
+			// Only quit from list view, and not during search
+			if m.mode == ViewList && !m.searchMode {
 				return m, tea.Quit
 			}
 		case "esc":
