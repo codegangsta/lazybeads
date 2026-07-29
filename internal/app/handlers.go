@@ -163,6 +163,9 @@ func (m *Model) handleListKeys(msg tea.KeyMsg) tea.Cmd {
 		m.searchInput.Focus()
 		return m.searchInput.Focus() // Return blink command
 
+	case key.Matches(msg, m.keys.FilterType):
+		m.cycleTypeFilter()
+
 	case key.Matches(msg, m.keys.CopyID):
 		if task := m.getSelectedTask(); task != nil {
 			taskID := task.ID

@@ -127,6 +127,7 @@ Panels (h/l to cycle focus)
 
 Filtering
   /           Start inline search in status bar
+  T           Cycle filter by issue type
   (typing)    Filter updates live as you type
   enter       Confirm filter and return to navigation
   esc         Clear filter and return to navigation
@@ -231,8 +232,7 @@ func (m Model) renderStatusBar() string {
 		parts = append(parts, ui.HelpKeyStyle.Render("enter")+":"+ui.HelpDescStyle.Render("confirm"))
 		parts = append(parts, ui.HelpKeyStyle.Render("esc")+":"+ui.HelpDescStyle.Render("clear"))
 	} else if m.filterQuery != "" {
-		// When filter is active (but not in search mode), show search results
-		// Filter indicator
+		// When a filter is active (but not in search mode), show search results
 		filterPart := ui.HelpKeyStyle.Render("/") + ":" +
 			ui.HelpDescStyle.Render(m.filterQuery)
 		parts = append(parts, filterPart)
@@ -260,6 +260,18 @@ func (m Model) renderStatusBar() string {
 		parts = append(parts, ui.HelpKeyStyle.Render("esc")+":"+ui.HelpDescStyle.Render("clear"))
 	} else {
 		// Default: show key bindings
+		typeDesc := "type"
+		if m.typeFilter != "" {
+			typeDesc = m.typeFilter
+		}
+		typeWidth := lipgloss.Width("type")
+		for _, t := range m.tasks {
+			if w := lipgloss.Width(t.Type); w > typeWidth {
+				typeWidth = w
+			}
+		}
+		typeDesc += strings.Repeat(" ", typeWidth-lipgloss.Width(typeDesc))
+
 		keys := []struct {
 			key  string
 			desc string
@@ -267,6 +279,7 @@ func (m Model) renderStatusBar() string {
 			{"j/k", "nav"},
 			{"h/l", "panel"},
 			{"/", "filter"},
+			{"T", typeDesc},
 			{"enter", "detail"},
 			{"e/s/p/t/d", "edit"},
 			{"y", "copy"},
