@@ -28,6 +28,7 @@ type KeyMap struct {
 
 	// Filtering
 	Filter     key.Binding
+	FilterType key.Binding
 	FilterDone key.Binding
 	Ready      key.Binding
 	Open       key.Binding
@@ -124,6 +125,10 @@ func DefaultKeyMap() KeyMap {
 		Filter: key.NewBinding(
 			key.WithKeys("/"),
 			key.WithHelp("/", "filter"),
+		),
+		FilterType: key.NewBinding(
+			key.WithKeys("T"),
+			key.WithHelp("T", "filter type"),
 		),
 		FilterDone: key.NewBinding(
 			key.WithKeys("enter"),

@@ -105,6 +105,7 @@ type Model struct {
 
 	// Filter state
 	filterQuery string
+	typeFilter  string           // issue type to filter by, empty means no type filter
 	searchMode  bool             // true when inline search is active
 	searchInput textinput.Model  // text input for inline search in status bar
 
@@ -231,6 +232,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.searchMode = false
 				m.searchInput.Blur()
 				m.filterQuery = ""
+				m.typeFilter = ""
 				m.searchInput.SetValue("")
 				m.distributeTasks()
 				return m, nil
@@ -240,9 +242,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.mode = ViewList
 				return m, nil
 			}
-			// In list mode, clear filter if active
-			if m.filterQuery != "" {
+			// In list mode, clear filters if active
+			if m.filterQuery != "" || m.typeFilter != "" {
 				m.filterQuery = ""
+				m.typeFilter = ""
 				m.distributeTasks()
 				return m, nil
 			}
@@ -503,6 +506,10 @@ func (m *Model) distributeTasks() {
 				continue
 			}
 		}
+		// Apply type filter if set
+		if m.typeFilter != "" && t.Type != m.typeFilter {
+			continue
+		}
 		switch t.Status {
 		case "in_progress":
 			inProgress = append(inProgress, t)
@@ -543,6 +550,39 @@ func (m *Model) distributeTasks() {
 
 	// Recalculate sizes since panel visibility may have changed
 	m.updateSizes()
+}
+
+// cycleTypeFilter advances the type filter to the next issue type present in the
+// loaded tasks, wrapping around to no filter after the last one
+func (m *Model) cycleTypeFilter() {
+	seen := make(map[string]bool)
+	var types []string
+	for _, t := range m.tasks {
+		if t.Type != "" && !seen[t.Type] {
+			seen[t.Type] = true
+			types = append(types, t.Type)
+		}
+	}
+	if len(types) == 0 {
+		return
+	}
+	sort.Strings(types)
+
+	currentIdx := -1
+	for i, typ := range types {
+		if typ == m.typeFilter {
+			currentIdx = i
+			break
+		}
+	}
+
+	if currentIdx+1 < len(types) {
+		m.typeFilter = types[currentIdx+1]
+	} else {
+		m.typeFilter = ""
+	}
+
+	m.distributeTasks()
 }
 
 func (m *Model) getSelectedTask() *models.Task {
